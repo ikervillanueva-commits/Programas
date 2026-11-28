@@ -5,11 +5,8 @@
 # Clave secreta del proveedor OpenRouter (exclusivamente en servidor)
 OPENROUTER_API_KEY=tu_clave_de_openrouter_aqui
 
-# Modelo a emplear para el análisis semántico pedagógico
-OPENROUTER_MODEL=google/gemini-2.5-flash
-
-# Clave secreta para firma de tokens HMAC de sesión piloto
-AUTH_SECRET=clave_secreta_para_firmar_sesiones_piloto_deusto
+# Modelo gratuito a emplear para el análisis semántico pedagógico
+OPENROUTER_MODEL=openrouter/free
 
 # Entorno de ejecución
 ENVIRONMENT=development

@@ -1,4 +1,4 @@
-// ProgramIA - Servidor Backend Cloudflare Workers con Hono
+// ProgramIA - Servidor Backend Cloudflare Workers con Hono (acceso público abierto)
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { MATERIAS, ASIGNATURAS_ALCANCE } from '../db/academic_reference';
@@ -6,14 +6,6 @@ import { ejecutarValidacionFormal } from '../engine/formal_validator';
 import { parsearGuia } from '../engine/parser';
 import { solicitarAnalisisIA } from '../engine/ai_service';
 import { generarInformeCoordinacionMateria, GuiaAlmacenadaCoord } from '../engine/coordination_engine';
-import {
-  hashearPassword,
-  hashearPasswordConSalt,
-  crearTokenSesion,
-  verificarTokenSesion,
-  USUARIOS_PILOTO,
-  UsuarioAutenticado,
-} from './auth';
 import {
   obtenerGuia,
   listarGuias,
@@ -27,44 +19,14 @@ export type Bindings = {
   DB?: D1Database;
   OPENROUTER_API_KEY?: string;
   OPENROUTER_MODEL?: string;
-  AUTH_SECRET?: string;
   ENVIRONMENT?: string;
 };
 
-type Variables = {
-  usuario: UsuarioAutenticado;
-};
-
-const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
+const app = new Hono<{ Bindings: Bindings }>();
 
 app.use('*', cors());
 
-async function getUsuarioSesion(c: any): Promise<UsuarioAutenticado | null> {
-  const authHeader = c.req.header('Authorization');
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
-  const token = authHeader.substring(7).trim();
-  if (!token) return null;
-  const secret = c.env?.AUTH_SECRET || 'programia_pilot_secret';
-  return await verificarTokenSesion(token, secret);
-}
-
-// Middleware de control de acceso para rutas protegidas
-async function requireAuth(c: any, next: any) {
-  const usuario = await getUsuarioSesion(c);
-  if (!usuario) {
-    return c.json(
-      {
-        error: 'Acceso no autorizado. Inicie sesión con una cuenta docente autorizada.',
-        auth_required: true,
-      },
-      401
-    );
-  }
-  c.set('usuario', usuario);
-  await next();
-}
-
-// 1. Health & Info (público, sin exponer secretos ni guías)
+// 1. Health & Info
 app.get('/api/health', (c) => {
   return c.json({
     status: 'ok',
@@ -73,78 +35,12 @@ app.get('/api/health', (c) => {
     curso_academico: '2025-2026',
     cursos_en_alcance: [1, 2, 3],
     ia_configurada: Boolean(c.env?.OPENROUTER_API_KEY && c.env.OPENROUTER_API_KEY.length > 5),
-    ia_modelo: c.env?.OPENROUTER_MODEL || 'google/gemini-2.5-flash',
+    ia_modelo: c.env?.OPENROUTER_MODEL || 'openrouter/free',
     d1_vinculado: Boolean(c.env?.DB),
   });
 });
 
-// 2. Login (verifica hash SHA-256 contra D1 o usuarios piloto)
-app.post('/api/auth/login', async (c) => {
-  const body = await c.req.json().catch(() => ({}));
-  const { username, password } = body;
-
-  if (!username || !password || typeof username !== 'string' || typeof password !== 'string') {
-    return c.json({ error: 'Debe introducir correo institucional y contraseña.' }, 400);
-  }
-
-  const normalizedUser = username.trim().toLowerCase();
-  let usuarioAutenticado: UsuarioAutenticado | null = null;
-
-  // Intentar verificar contra tabla `usuarios` en Cloudflare D1 si está vinculada
-  if (c.env?.DB) {
-    try {
-      const row = await c.env.DB.prepare(
-        `SELECT id, username, password_hash, salt, nombre, rol FROM usuarios WHERE LOWER(username) = ? LIMIT 1`
-      )
-        .bind(normalizedUser)
-        .first<any>();
-
-      if (row) {
-        const hashInput = await hashearPasswordConSalt(password, row.salt || 'programia_deusto_salt');
-        if (row.password_hash === hashInput) {
-          usuarioAutenticado = {
-            id: row.id,
-            username: row.username,
-            nombre: row.nombre,
-            rol: row.rol === 'coordinador' ? 'coordinador' : 'docente',
-          };
-        }
-      }
-    } catch (err) {
-      console.warn('Error consultando usuarios en D1, usando catálogo piloto:', err);
-    }
-  }
-
-  // Fallback a usuarios piloto en memoria si no se resolvió en D1
-  if (!usuarioAutenticado) {
-    const user = USUARIOS_PILOTO.find((u) => u.username.toLowerCase() === normalizedUser);
-    if (user) {
-      const hashInput = await hashearPassword(password);
-      if (user.password_hash === hashInput) {
-        usuarioAutenticado = {
-          id: user.id,
-          username: user.username,
-          nombre: user.nombre,
-          rol: user.rol,
-        };
-      }
-    }
-  }
-
-  if (!usuarioAutenticado) {
-    return c.json({ error: 'Usuario o contraseña incorrectos o acceso revocado.' }, 401);
-  }
-
-  const secret = c.env?.AUTH_SECRET || 'programia_pilot_secret';
-  const token = await crearTokenSesion(usuarioAutenticado, secret);
-
-  return c.json({
-    token,
-    usuario: usuarioAutenticado,
-  });
-});
-
-// 3. Catálogo de Materias (referencia oficial pública del título)
+// 2. Catálogo de Materias (referencia oficial pública del título)
 app.get('/api/materias', (c) => {
   return c.json({
     materias: Object.values(MATERIAS),
@@ -188,14 +84,7 @@ app.get('/api/asignaturas/:id', (c) => {
   });
 });
 
-// Rutas protegidas: requieren sesión docente autenticada
-app.use('/api/audit', requireAuth);
-app.use('/api/guias', requireAuth);
-app.use('/api/guias/*', requireAuth);
-app.use('/api/coordinacion/*', requireAuth);
-app.use('/api/demo/*', requireAuth);
-
-// 6. Auditoría y Revisión (Formal + IA con minimización de datos)
+// 6. Auditoría y Revisión (Formal + IA con modelos gratuitos de OpenRouter)
 app.post('/api/audit', async (c) => {
   const body = await c.req.json().catch(() => ({}));
   const { asignatura_id, texto_guia, omitir_ia = false } = body;
@@ -215,10 +104,10 @@ app.post('/api/audit', async (c) => {
   const parseo = parsearGuia(texto_guia);
   const resultadoFormal = ejecutarValidacionFormal(asignatura_id, texto_guia);
 
-  // 2. Ejecutar análisis semántico con IA (vía OpenRouter) enviando solo las secciones pertinentes
+  // 2. Ejecutar análisis semántico con IA (vía OpenRouter modelos gratuitos) enviando solo las secciones pertinentes
   let resultadoIA = null;
   const apiKey = c.env?.OPENROUTER_API_KEY;
-  const model = c.env?.OPENROUTER_MODEL || 'google/gemini-2.5-flash';
+  const model = c.env?.OPENROUTER_MODEL || 'openrouter/free';
 
   if (!omitir_ia) {
     resultadoIA = await solicitarAnalisisIA({
@@ -268,7 +157,6 @@ app.get('/api/guias/:asignaturaId', async (c) => {
 
 // 8. Guardar o Actualizar Guía (con control de sobrescritura y persistencia D1)
 app.post('/api/guias', async (c) => {
-  const usuario = c.get('usuario');
   const body = await c.req.json().catch(() => ({}));
   const {
     asignatura_id,
@@ -317,7 +205,7 @@ app.post('/api/guias', async (c) => {
     semestre: asig.semestre,
     curso_academico,
     docente_responsable: asig.docente_responsable_defecto || 'Docente Asignado',
-    docente_usuario_id: usuario.id,
+    docente_usuario_id: 'acceso_publico',
     texto_original,
     validacion_formal: validacionFormal,
     analisis_ia: analisis_ia || null,

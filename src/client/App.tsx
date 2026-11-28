@@ -6,7 +6,6 @@ import { AuditReport } from './components/AuditReport';
 import { CoordinationView } from './components/CoordinationView';
 import { ConfirmationModal } from './components/ConfirmationModal';
 import { ExportModal } from './components/ExportModal';
-import { LoginModal } from './components/LoginModal';
 import {
   ASIGNATURAS_ALCANCE,
   MATERIAS,
@@ -19,17 +18,9 @@ import { RespuestaAnalisisIA } from '../engine/ai_service';
 import { InformeCoordinacionMateria } from '../engine/coordination_engine';
 
 export const App: React.FC = () => {
-  // Estado de usuario y autenticación piloto
-  const [usuario, setUsuario] = useState<{ id: string; nombre: string; rol: string } | null>(() => {
-    const s = localStorage.getItem('programia_usuario');
-    return s ? JSON.parse(s) : { id: 'usr_demo', nombre: 'Profesorado Fisioterapia (Piloto)', rol: 'docente' };
-  });
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('programia_token'));
-  const [loginModalOpen, setLoginModalOpen] = useState(false);
-
   // Estado del sistema y configuración de IA
   const [iaConfigurada, setIaConfigurada] = useState(false);
-  const [iaModelo, setIaModelo] = useState('google/gemini-2.5-flash');
+  const [iaModelo, setIaModelo] = useState('openrouter/free');
 
   // Selección de Curso y Asignatura (Cursos 1, 2 y 3)
   const [cursoSeleccionado, setCursoSeleccionado] = useState<1 | 2 | 3>(1);
@@ -81,25 +72,6 @@ export const App: React.FC = () => {
     setTimeout(() => setToast(null), 4000);
   };
 
-  // Helper para construir los headers con token de autenticación
-  const authHeaders = (extra?: Record<string, string>): Record<string, string> => {
-    const h: Record<string, string> = { ...extra };
-    if (token) h['Authorization'] = `Bearer ${token}`;
-    return h;
-  };
-
-  // Manejar respuestas 401 (sesión expirada o token inválido)
-  const handleAuthError = (res: Response): boolean => {
-    if (res.status === 401) {
-      localStorage.removeItem('programia_token');
-      setToken(null);
-      setLoginModalOpen(true);
-      mostrarToast('Sesión expirada o no válida. Inicie sesión de nuevo.', 'error');
-      return true;
-    }
-    return false;
-  };
-
   // Cargar catálogo de asignaturas y verificar salud
   useEffect(() => {
     fetch('/api/health')
@@ -135,15 +107,12 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (!asignaturaSeleccionadaId) return;
 
-    fetch(`/api/guias/${asignaturaSeleccionadaId}`, { headers: authHeaders() })
-      .then((r) => {
-        if (handleAuthError(r)) return Promise.reject('auth');
-        return r.json() as Promise<any>;
-      })
+    fetch(`/api/guias/${asignaturaSeleccionadaId}`)
+      .then((r) => r.json() as Promise<any>)
       .then((data) => {
         setGuiaExistente(data.existe ? data.guia : null);
       })
-      .catch((e) => { if (e !== 'auth') setGuiaExistente(null); });
+      .catch(() => setGuiaExistente(null));
 
     // Determinar materia y conteo
     const asig = ASIGNATURAS_ALCANCE.find((a) => a.id === asignaturaSeleccionadaId);
@@ -152,11 +121,8 @@ export const App: React.FC = () => {
       setTotalAsignaturasMateria(totalMat);
 
       // Cargar informe de coordinación de la materia
-      fetch(`/api/coordinacion/${asig.materia_id}`, { headers: authHeaders() })
-        .then((r) => {
-          if (handleAuthError(r)) return Promise.reject('auth');
-          return r.json() as Promise<any>;
-        })
+      fetch(`/api/coordinacion/${asig.materia_id}`)
+        .then((r) => r.json() as Promise<any>)
         .then((data) => {
           if (data.informe) {
             setInformeCoordinacion(data.informe);
@@ -200,15 +166,13 @@ export const App: React.FC = () => {
     try {
       const res = await fetch('/api/audit', {
         method: 'POST',
-        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           asignatura_id: asignaturaSeleccionadaId,
           texto_guia: textoGuia,
           omitir_ia: !solicitarIA,
         }),
       });
-
-      if (handleAuthError(res)) return;
 
       const data: any = await res.json();
       if (!res.ok) {
@@ -238,7 +202,7 @@ export const App: React.FC = () => {
     try {
       const res = await fetch('/api/guias', {
         method: 'POST',
-        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           asignatura_id: asignaturaSeleccionadaId,
           curso_academico: '2025-2026',
@@ -246,8 +210,6 @@ export const App: React.FC = () => {
           confirm_overwrite: confirmOverwrite,
         }),
       });
-
-      if (handleAuthError(res)) return;
 
       const data: any = await res.json();
 
@@ -274,11 +236,8 @@ export const App: React.FC = () => {
       // Actualizar vista de coordinación
       const asig = ASIGNATURAS_ALCANCE.find((a) => a.id === asignaturaSeleccionadaId);
       if (asig) {
-        fetch(`/api/coordinacion/${asig.materia_id}`, { headers: authHeaders() })
-          .then((r) => {
-            if (handleAuthError(r)) return Promise.reject('auth');
-            return r.json() as Promise<any>;
-          })
+        fetch(`/api/coordinacion/${asig.materia_id}`)
+          .then((r) => r.json() as Promise<any>)
           .then((d) => {
             if (d.informe) {
               setInformeCoordinacion(d.informe);
@@ -402,14 +361,6 @@ ${resultadoAuditoria.formal.observaciones_generales
 
       {/* Cabecera */}
       <Header
-        usuario={usuario}
-        onLogout={() => {
-          localStorage.removeItem('programia_usuario');
-          localStorage.removeItem('programia_token');
-          setUsuario(null);
-          setToken(null);
-        }}
-        onOpenLogin={() => setLoginModalOpen(true)}
         iaConfigurada={iaConfigurada}
         iaModelo={iaModelo}
       />
@@ -530,18 +481,6 @@ ${resultadoAuditoria.formal.observaciones_generales
         onClose={() => setExportModal({ isOpen: false, markdown: '', titulo: '' })}
         tituloAsignatura={exportModal.titulo}
         contenidoMarkdown={exportModal.markdown}
-      />
-
-      <LoginModal
-        isOpen={loginModalOpen}
-        onClose={() => setLoginModalOpen(false)}
-        onLoginSuccess={(u, t) => {
-          setUsuario(u);
-          setToken(t);
-          localStorage.setItem('programia_usuario', JSON.stringify(u));
-          localStorage.setItem('programia_token', t);
-          mostrarToast(`Bienvenido/a, ${u.nombre}. Sesión activa.`);
-        }}
       />
     </div>
   );

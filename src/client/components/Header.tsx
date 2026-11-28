@@ -1,18 +1,12 @@
 import React from 'react';
-import { BookOpen, ShieldCheck, Sparkles, User, LogOut, Info } from 'lucide-react';
+import { BookOpen, Sparkles, Globe } from 'lucide-react';
 
 interface HeaderProps {
-  usuario: { nombre: string; rol: string } | null;
-  onLogout: () => void;
-  onOpenLogin: () => void;
   iaConfigurada: boolean;
   iaModelo: string;
 }
 
 export const Header: React.FC<HeaderProps> = ({
-  usuario,
-  onLogout,
-  onOpenLogin,
   iaConfigurada,
   iaModelo,
 }) => {
@@ -46,39 +40,23 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
             title={
               iaConfigurada
-                ? `Análisis semántico activo con ${iaModelo}`
-                : 'Modo formal local activo. Configure OPENROUTER_API_KEY para activar IA semántica.'
+                ? `Análisis semántico activo con modelos gratuitos OpenRouter (${iaModelo})`
+                : 'Modo formal local activo. Configure OPENROUTER_API_KEY para activar IA semántica gratuita.'
             }
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>{iaConfigurada ? `IA activa (${iaModelo.split('/')[1] || iaModelo})` : 'IA en espera (Reglas formales activas)'}</span>
+            <span>
+              {iaConfigurada
+                ? `IA gratuita activa (${iaModelo === 'openrouter/free' ? 'OpenRouter Free' : iaModelo.split('/')[1] || iaModelo})`
+                : 'IA en espera (Reglas formales activas)'}
+            </span>
           </div>
 
-          {/* Estado de usuario / Login */}
-          {usuario ? (
-            <div className="flex items-center space-x-2 bg-deusto-700/80 px-3 py-1 rounded-lg border border-deusto-600">
-              <User className="w-3.5 h-3.5 text-blue-300" />
-              <span className="font-medium text-slate-100">{usuario.nombre}</span>
-              <span className="text-blue-200 text-[10px] uppercase font-bold bg-blue-900/60 px-1.5 py-0.5 rounded">
-                {usuario.rol}
-              </span>
-              <button
-                onClick={onLogout}
-                className="text-slate-300 hover:text-white ml-1 p-0.5"
-                title="Cerrar sesión"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          ) : (
-            <button
-              onClick={onOpenLogin}
-              className="bg-blue-600 hover:bg-blue-500 text-white font-medium px-3 py-1 rounded-lg transition-colors flex items-center space-x-1"
-            >
-              <User className="w-3.5 h-3.5" />
-              <span>Acceso Docente</span>
-            </button>
-          )}
+          {/* Acceso público abierto */}
+          <div className="flex items-center space-x-1.5 bg-deusto-700/80 px-3 py-1 rounded-lg border border-deusto-600 text-slate-100">
+            <Globe className="w-3.5 h-3.5 text-emerald-300" />
+            <span className="font-medium">Acceso Público Docente</span>
+          </div>
         </div>
       </div>
     </header>
