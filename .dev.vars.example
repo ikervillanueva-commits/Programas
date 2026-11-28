@@ -1,0 +1,15 @@
+# Archivo de ejemplo para variables locales de Cloudflare Workers (Wrangler)
+# Para desarrollo local, cree una copia llamada `.dev.vars` y configure su clave de OpenRouter.
+# NUNCA suba `.dev.vars` ni claves reales a GitHub.
+
+# Clave secreta del proveedor OpenRouter (exclusivamente en servidor)
+OPENROUTER_API_KEY=tu_clave_de_openrouter_aqui
+
+# Modelo a emplear para el análisis semántico pedagógico
+OPENROUTER_MODEL=google/gemini-2.5-flash
+
+# Clave secreta para firma de tokens HMAC de sesión piloto
+AUTH_SECRET=clave_secreta_para_firmar_sesiones_piloto_deusto
+
+# Entorno de ejecución
+ENVIRONMENT=development

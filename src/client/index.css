@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --color-deusto-50: #f0f4f8;
+  --color-deusto-100: #d9e2ec;
+  --color-deusto-200: #bcccdc;
+  --color-deusto-300: #9fb3c8;
+  --color-deusto-400: #829ab1;
+  --color-deusto-500: #627d98;
+  --color-deusto-600: #486581;
+  --color-deusto-700: #334e68;
+  --color-deusto-800: #102a43;
+  --color-deusto-900: #0b1d30;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "name": "programia",
+  "version": "1.0.0",
+  "description": "Herramienta de revisión y coordinación de programas de asignaturas del Grado en Fisioterapia de la Universidad de Deusto",
+  "main": "src/server/index.ts",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run --root .",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "workers:dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "keywords": [
+    "deusto",
+    "fisioterapia",
+    "guias-docentes",
+    "cloudflare-workers",
+    "openrouter"
+  ],
+  "author": "Universidad de Deusto",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "hono": "^4.13.22",
+    "lucide-react": "^1.80.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261125.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.10",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "autoprefixer": "^10.7.0",
+    "mammoth": "^1.13.0",
+    "pdf-parse": "^2.4.5",
+    "postcss": "^8.5.33",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.168.0"
+  }
+}

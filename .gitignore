@@ -1,0 +1,61 @@
+# Dependencias
+node_modules/
+
+# Build del cliente
+dist/
+
+# Variables de entorno y secretos (NUNCA subir a Git)
+.dev.vars
+.env
+.env.local
+.env.*
+!.env.example
+!.dev.vars.example
+
+# Base de datos local de Cloudflare D1 (Wrangler)
+.wrangler/
+.wrangler/state/
+.wrangler/tmp/
+*.db
+*.sqlite
+*.sqlite3
+
+# Guías docentes reales y documentos internos de la universidad
+# (Los datos ficticios de demostración son parte del código fuente)
+guias_reales/
+documentos_internos/
+src/db/extracted/
+*.pdf
+*.docx
+*.xlsx
+# Excepciones: si quiere versionar algún PDF de referencia ya autorizado, coméntelo aquí:
+# !docs/memoria_verifica_publica.pdf
+
+# Logs y archivos temporales
+logs/
+*.log
+npm-debug.log*
+*.tmp
+*.cache
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs y editores
+.idea/
+.vscode/settings.json
+*.swp
+*.swo
+.project
+
+# TypeScript
+*.tsbuildinfo
+
+# Vitest / Coverage
+coverage/
+.nyc_output/
+
+# Wrangler build outputs
+worker-configuration.d.ts
