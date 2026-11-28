@@ -16,7 +16,7 @@
     {
       "binding": "DB",
       "database_name": "programia-d1",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "database_id": "f52a4eeb-c864-4c1a-aff3-52c966220515",
       "migrations_dir": "migrations"
     }
   ]
