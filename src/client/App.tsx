@@ -12,7 +12,6 @@ import {
   AsignaturaReferencia,
   MateriaReferencia,
 } from '../db/academic_reference';
-import { GUIAS_DEMOSTRACION_FICTICIAS } from '../db/mock_demo_data';
 import { ResultadoValidacionFormal } from '../engine/formal_validator';
 import { RespuestaAnalisisIA } from '../engine/ai_service';
 import { InformeCoordinacionMateria } from '../engine/coordination_engine';
@@ -30,7 +29,7 @@ export const App: React.FC = () => {
   const [asignaturaSeleccionadaId, setAsignaturaSeleccionadaId] = useState<string>('anat_hum_1');
 
   // Estado del editor y contenido
-  const [textoGuia, setTextoGuia] = useState<string>(GUIAS_DEMOSTRACION_FICTICIAS[0].texto_completo);
+  const [textoGuia, setTextoGuia] = useState<string>('');
   const [solicitarIA, setSolicitarIA] = useState<boolean>(true);
   const [estaAuditando, setEstaAuditando] = useState<boolean>(false);
   const [estaGuardando, setEstaGuardando] = useState<boolean>(false);
@@ -140,20 +139,6 @@ export const App: React.FC = () => {
     if (primera) {
       setAsignaturaSeleccionadaId(primera.id);
     }
-  };
-
-  // Cargar texto de ejemplo demo
-  const handleCargarDemo = (demoId: string) => {
-    const demo = GUIAS_DEMOSTRACION_FICTICIAS.find((d) => d.id === demoId);
-    if (!demo) return;
-
-    const asig = ASIGNATURAS_ALCANCE.find((a) => a.id === demo.asignatura_id);
-    if (asig) {
-      setCursoSeleccionado(asig.curso);
-      setAsignaturaSeleccionadaId(asig.id);
-    }
-    setTextoGuia(demo.texto_completo);
-    mostrarToast(`Ejemplo cargado: "${demo.titulo_demo}". Listo para auditar.`, 'aviso');
   };
 
   // Ejecutar auditoría
@@ -272,7 +257,6 @@ Fecha de emisión: ${new Date().toLocaleDateString()}
 - **Asignatura:** ${asig.nombre}
 - **Curso:** ${asig.curso}º Curso | **Semestre:** ${asig.semestre} | **Créditos:** ${asig.creditos} ECTS (${asig.caracter})
 - **Materia:** ${mat.nombre} (${mat.modulo})
-- **Docente Responsable:** ${asig.docente_responsable_defecto || 'Profesor asignado'}
 
 ## 2. FORMATO INSTITUCIONAL (HOJA SÍNTESIS DEUSTO) [Comprobación Formal Automática]
 ${resultadoAuditoria.formal.estado_formato
@@ -427,7 +411,6 @@ ${resultadoAuditoria.formal.observaciones_generales
               onAuditar={handleAuditar}
               onGuardar={() => handleGuardar(false)}
               onLimpiar={() => setTextoGuia('')}
-              onCargarDemo={handleCargarDemo}
               estaAuditando={estaAuditando}
               estaGuardando={estaGuardando}
               solicitarIA={solicitarIA}

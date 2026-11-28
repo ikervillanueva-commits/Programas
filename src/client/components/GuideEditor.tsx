@@ -1,6 +1,5 @@
 import React from 'react';
-import { Play, Save, RotateCcw, FileText, AlertTriangle, Sparkles, Check } from 'lucide-react';
-import { GUIAS_DEMOSTRACION_FICTICIAS } from '../../db/mock_demo_data';
+import { Play, Save, RotateCcw, FileText, Sparkles } from 'lucide-react';
 
 interface GuideEditorProps {
   textoGuia: string;
@@ -8,7 +7,6 @@ interface GuideEditorProps {
   onAuditar: () => void;
   onGuardar: () => void;
   onLimpiar: () => void;
-  onCargarDemo: (demoId: string) => void;
   estaAuditando: boolean;
   estaGuardando: boolean;
   solicitarIA: boolean;
@@ -22,19 +20,17 @@ export const GuideEditor: React.FC<GuideEditorProps> = ({
   onAuditar,
   onGuardar,
   onLimpiar,
-  onCargarDemo,
   estaAuditando,
   estaGuardando,
   solicitarIA,
   onToggleIA,
-  iaDisponible,
 }) => {
   const palabras = textoGuia.trim() ? textoGuia.trim().split(/\s+/).length : 0;
   const caracteres = textoGuia.length;
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6">
-      {/* Barra superior del editor con acciones de prueba rápida */}
+      {/* Barra superior del editor */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 mb-3 border-b border-slate-100">
         <div className="flex items-center space-x-2">
           <FileText className="w-5 h-5 text-blue-700" />
@@ -46,34 +42,16 @@ export const GuideEditor: React.FC<GuideEditorProps> = ({
           </span>
         </div>
 
-        {/* Botones de demostración rápida */}
         <div className="flex items-center flex-wrap gap-1.5 text-xs">
-          <span className="text-slate-400 font-medium mr-1 text-[11px]">Cargar ejemplo demo:</span>
-          {GUIAS_DEMOSTRACION_FICTICIAS.map((demo) => (
-            <button
-              key={demo.id}
-              type="button"
-              onClick={() => onCargarDemo(demo.id)}
-              className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-1 px-2.5 rounded text-xs border border-slate-200 transition-colors"
-              title={demo.descripcion_demo}
-            >
-              {demo.id === 'demo_anat_1'
-                ? 'Anatomía I (Conforme)'
-                : demo.id === 'demo_anat_2'
-                ? 'Anatomía II (Materia 1)'
-                : demo.id === 'demo_psico_con_errores'
-                ? 'Psicología (Alertas)'
-                : 'Afecciones I (Curso 2)'}
-            </button>
-          ))}
           {textoGuia.length > 0 && (
             <button
               type="button"
               onClick={onLimpiar}
-              className="text-slate-400 hover:text-red-600 p-1 ml-1"
+              className="text-slate-500 hover:text-red-600 py-1 px-2 rounded border border-slate-200 hover:border-red-200 flex items-center gap-1 transition-colors"
               title="Limpiar editor"
             >
               <RotateCcw className="w-3.5 h-3.5" />
+              <span>Limpiar</span>
             </button>
           )}
         </div>
@@ -93,7 +71,7 @@ export const GuideEditor: React.FC<GuideEditorProps> = ({
             <div className="text-center max-w-md bg-white/90 p-4 rounded-xl border border-dashed border-slate-300 shadow-sm">
               <FileText className="w-8 h-8 text-slate-400 mx-auto mb-2" />
               <p className="text-xs text-slate-600 font-medium">
-                Pegue directamente el texto del programa o seleccione uno de los ejemplos de demostración superiores para probar el análisis en tiempo real.
+                Pegue aquí el texto de la guía docente de la asignatura seleccionada para iniciar la revisión.
               </p>
             </div>
           </div>

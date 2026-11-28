@@ -1,11 +1,59 @@
 import { describe, it, expect } from 'vitest';
 import { ejecutarValidacionFormal } from '../src/engine/formal_validator';
-import { GUIAS_DEMOSTRACION_FICTICIAS } from '../src/db/mock_demo_data';
+
+const GUIA_ANAT_1_VALIDA = `
+1. JUSTIFICACIÓN
+La asignatura Anatomía y Fisiología Humana I forma parte del módulo de formación básica del Grado en Fisioterapia.
+
+2. PRERREQUISITOS
+No se establecen prerrequisitos previos obligatorios para cursar esta asignatura.
+
+3. COMPETENCIAS DE LA ASIGNATURA
+Competencia Transversal: RAT 2.3: Cumplir las funciones y tareas asignadas.
+RAE 1: Conocer la morfología y función del aparato locomotor.
+
+4. CONTENIDOS
+Tema 1. Generalidades anatómicas y osteología.
+Tema 2. Artrología y miología del miembro superior.
+
+5. METODOLOGÍA
+Clases magistrales participativas y prácticas en sala de disección.
+
+6. SISTEMA DE EVALUACIÓN
+- Examen final escrito y prueba objetiva: 70%
+- Resolución de casos prácticos en laboratorio: 30%
+
+7. BIBLIOGRAFÍA
+Drake, R. L. Gray. Anatomía para estudiantes. Elsevier.
+
+8. USO DE INTELIGENCIA ARTIFICIAL
+El uso de herramientas de IA generativa está autorizado como apoyo al estudio siguiendo las directrices de la Universidad de Deusto.
+`;
+
+const GUIA_PSICO_ERRONEA = `
+1. JUSTIFICACIÓN
+La asignatura Psicología aborda los procesos psicológicos básicos aplicados a la fisioterapia.
+
+3. COMPETENCIAS DE LA ASIGNATURA
+RAE 1: Comprender la conducta humana en contextos de salud.
+
+4. CONTENIDOS
+Tema 1. Procesos cognitivos y emocionales.
+
+5. METODOLOGÍA
+Seminarios y aprendizaje basado en problemas.
+
+6. SISTEMA DE EVALUACIÓN
+- Examen escrito: 60%
+- Trabajo grupal: 25%
+
+7. BIBLIOGRAFÍA
+Manual de Psicología de la Salud.
+`;
 
 describe('Validador Formal y Numérico de Guías Docentes', () => {
   it('valida con éxito una guía conforme a la Memoria Verifica (Anatomía I)', () => {
-    const demoGuia = GUIAS_DEMOSTRACION_FICTICIAS[0];
-    const resultado = ejecutarValidacionFormal(demoGuia.asignatura_id, demoGuia.texto_completo);
+    const resultado = ejecutarValidacionFormal('anat_hum_1', GUIA_ANAT_1_VALIDA);
 
     expect(resultado.asignatura.nombre).toBe('Anatomía y Fisiología Humana I');
     expect(resultado.materia.nombre).toBe('Anatomía Humana');
@@ -27,14 +75,13 @@ describe('Validador Formal y Numérico de Guías Docentes', () => {
   });
 
   it('detecta no conformidades formales y numéricas en una guía con errores (Psicología)', () => {
-    const demoGuia = GUIAS_DEMOSTRACION_FICTICIAS[2];
-    const resultado = ejecutarValidacionFormal(demoGuia.asignatura_id, demoGuia.texto_completo);
+    const resultado = ejecutarValidacionFormal('psico_gral', GUIA_PSICO_ERRONEA);
 
     // Suma != 100%
     expect(resultado.evaluacion_analisis.suma_correcta_100).toBe(false);
     expect(resultado.evaluacion_analisis.suma_total).toBe(85);
 
-    // Rango de examen en Psicología es 20%-40%, pero la demo declara 60%
+    // Rango de examen en Psicología es 20%-40%, pero la guía declara 60%
     expect(resultado.evaluacion_analisis.ajuste_rangos_materia.valido).toBe(false);
 
     // Ausencia de mención IA

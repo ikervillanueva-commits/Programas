@@ -58,7 +58,6 @@ export interface AsignaturaReferencia {
   semestre: 1 | 2 | 3 | 4 | 5 | 6;
   creditos: number;
   caracter: 'FB' | 'OB' | 'PE' | 'OP';
-  docente_responsable_defecto?: string;
 }
 
 export const METODOLOGIAS_DOCENTES: Record<string, MetodologiaDocente> = {
@@ -740,7 +739,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 1,
     creditos: 6,
     caracter: 'FB',
-    docente_responsable_defecto: 'Dr. Mikel Aranguren (Anatomía I)',
   },
   {
     id: 'anat_hum_2',
@@ -750,7 +748,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 1,
     creditos: 6,
     caracter: 'FB',
-    docente_responsable_defecto: 'Dra. Itziar Zubizarreta (Anatomía II)',
   },
   {
     id: 'fund_fisio',
@@ -760,7 +757,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 1,
     creditos: 6,
     caracter: 'FB',
-    docente_responsable_defecto: 'Dr. Jon Ander Larrañaga (Fundamentos)',
   },
   {
     id: 'psico_gral',
@@ -770,7 +766,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 1,
     creditos: 6,
     caracter: 'FB',
-    docente_responsable_defecto: 'Dra. Ane Bilbao (Psicología)',
   },
   {
     id: 'bioest_inf',
@@ -780,7 +775,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 1,
     creditos: 6,
     caracter: 'FB',
-    docente_responsable_defecto: 'Prof. Aitor Etxebarria (Bioestadística)',
   },
   {
     id: 'bio_bioq_farm',
@@ -790,7 +784,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 2,
     creditos: 6,
     caracter: 'FB',
-    docente_responsable_defecto: 'Dra. Elena Gómez (Biología/Farmacología)',
   },
   {
     id: 'com_hab_sim',
@@ -800,7 +793,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 2,
     creditos: 6,
     caracter: 'FB',
-    docente_responsable_defecto: 'Prof. Leire Mendizabal (Comunicación)',
   },
   {
     id: 'atenc_biopsico',
@@ -810,7 +802,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 2,
     creditos: 6,
     caracter: 'FB',
-    docente_responsable_defecto: 'Dr. Gorka Agirre (Atención Biopsicosocial)',
   },
   {
     id: 'intro_metod_inv',
@@ -820,7 +811,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 2,
     creditos: 6,
     caracter: 'FB',
-    docente_responsable_defecto: 'Dra. Maite Olabarria (Metodología)',
   },
   {
     id: 'valor_clin_sim',
@@ -830,7 +820,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 2,
     creditos: 6,
     caracter: 'OB',
-    docente_responsable_defecto: 'Dr. Ibon Goikoetxea (Valoración)',
   },
 
   // --- CURSO 2 ---
@@ -842,7 +831,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 3,
     creditos: 6,
     caracter: 'FB',
-    docente_responsable_defecto: 'Dr. Mikel Aranguren (Anatomía III)',
   },
   {
     id: 'fis_biomec',
@@ -852,7 +840,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 3,
     creditos: 6,
     caracter: 'FB',
-    docente_responsable_defecto: 'Prof. Xabier Uriarte (Biomecánica)',
   },
   {
     id: 'afecc_med_quir_1',
@@ -862,7 +849,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 3,
     creditos: 6,
     caracter: 'OB',
-    docente_responsable_defecto: 'Dr. Carlos Madariaga (Afecciones I)',
   },
   {
     id: 'fisio_esp_clin_1',
@@ -872,7 +858,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 3,
     creditos: 6,
     caracter: 'OB',
-    docente_responsable_defecto: 'Dra. Nerea Egiguren (Esp. Clínicas I)',
   },
   {
     id: 'proc_gen_interv_1',
@@ -882,7 +867,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 3,
     creditos: 6,
     caracter: 'OB',
-    docente_responsable_defecto: 'Prof. Oier Berasategi (Proc. Generales I)',
   },
   {
     id: 'cinesiterapia',
@@ -892,7 +876,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 4,
     creditos: 6,
     caracter: 'OB',
-    docente_responsable_defecto: 'Dr. Unai Zulaika (Cinesiterapia)',
   },
   {
     id: 'form_hum_val',
@@ -902,7 +885,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 4,
     creditos: 6,
     caracter: 'OB',
-    docente_responsable_defecto: 'Prof. Edurne Salaberria (Valores)',
   },
   {
     id: 'met_esp_interv_1',
@@ -912,7 +894,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 4,
     creditos: 6,
     caracter: 'OB',
-    docente_responsable_defecto: 'Dr. Ander Urrutia (Métodos Específicos I)',
   },
   {
     id: 'proc_gen_interv_2',
@@ -922,7 +903,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 4,
     creditos: 6,
     caracter: 'OB',
-    docente_responsable_defecto: 'Prof. Oier Berasategi (Proc. Generales II)',
   },
   {
     id: 'practicum_1',
@@ -932,7 +912,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 4,
     creditos: 6,
     caracter: 'PE',
-    docente_responsable_defecto: 'Coordinador/a de Prácticas Clínicas I',
   },
 
   // --- CURSO 3 ---
@@ -944,7 +923,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 5,
     creditos: 6,
     caracter: 'OB',
-    docente_responsable_defecto: 'Dr. Carlos Madariaga (Afecciones II)',
   },
   {
     id: 'fisio_esp_clin_2',
@@ -954,7 +932,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 5,
     creditos: 6,
     caracter: 'OB',
-    docente_responsable_defecto: 'Dra. Nerea Egiguren (Esp. Clínicas II)',
   },
   {
     id: 'met_esp_interv_2',
@@ -964,7 +941,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 5,
     creditos: 6,
     caracter: 'OB',
-    docente_responsable_defecto: 'Dr. Ander Urrutia (Métodos Específicos II)',
   },
   {
     id: 'practicum_2',
@@ -974,7 +950,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 6,
     creditos: 12,
     caracter: 'PE',
-    docente_responsable_defecto: 'Coordinador/a de Prácticas Clínicas II',
   },
   {
     id: 'fisio_transf_soc',
@@ -984,7 +959,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 6,
     creditos: 6,
     caracter: 'OB',
-    docente_responsable_defecto: 'Prof. Edurne Salaberria (Transformación Social)',
   },
   {
     id: 'optativa_1',
@@ -994,7 +968,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 6,
     creditos: 6,
     caracter: 'OP',
-    docente_responsable_defecto: 'Docente Responsable Optativa 1',
   },
   {
     id: 'optativa_2',
@@ -1004,7 +977,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 6,
     creditos: 6,
     caracter: 'OP',
-    docente_responsable_defecto: 'Docente Responsable Optativa 2',
   },
   {
     id: 'optativa_3',
@@ -1014,7 +986,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 6,
     creditos: 6,
     caracter: 'OP',
-    docente_responsable_defecto: 'Docente Responsable Optativa 3',
   },
   {
     id: 'optativa_4',
@@ -1024,7 +995,6 @@ export const ASIGNATURAS_ALCANCE: AsignaturaReferencia[] = [
     semestre: 6,
     creditos: 6,
     caracter: 'OP',
-    docente_responsable_defecto: 'Docente Responsable Optativa 4',
   },
 ];
 

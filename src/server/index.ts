@@ -11,7 +11,6 @@ import {
   listarGuias,
   obtenerGuiasPorMateria,
   guardarGuia,
-  recargarDemos,
   GuiaPersistida,
 } from './repository';
 
@@ -204,7 +203,7 @@ app.post('/api/guias', async (c) => {
     curso: asig.curso,
     semestre: asig.semestre,
     curso_academico,
-    docente_responsable: asig.docente_responsable_defecto || 'Docente Asignado',
+    docente_responsable: 'Docente responsable',
     docente_usuario_id: 'acceso_publico',
     texto_original,
     validacion_formal: validacionFormal,
@@ -266,16 +265,6 @@ app.get('/api/guias', async (c) => {
     updated_at: g.updated_at,
   }));
   return c.json({ guias });
-});
-
-// 11. Cargar Demos Ficticios
-app.post('/api/demo/recargar', async (c) => {
-  const total = await recargarDemos(c.env?.DB);
-  return c.json({
-    success: true,
-    total_demos_cargados: total,
-    mensaje: 'Datos de demostración ficticios restablecidos con éxito.',
-  });
 });
 
 export default app;

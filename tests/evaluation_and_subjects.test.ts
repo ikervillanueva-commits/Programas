@@ -2,8 +2,45 @@ import { describe, it, expect } from 'vitest';
 import { ejecutarValidacionFormal } from '../src/engine/formal_validator';
 import { extraerItemsEvaluacion } from '../src/engine/parser';
 import { generarInformeCoordinacionMateria } from '../src/engine/coordination_engine';
-import { GUIAS_DEMOSTRACION_FICTICIAS } from '../src/db/mock_demo_data';
 import { ASIGNATURAS_ALCANCE } from '../src/db/academic_reference';
+
+const TEXTO_ANAT_1 = `
+1. JUSTIFICACIÓN
+Anatomía y Fisiología Humana I.
+6. SISTEMA DE EVALUACIÓN
+- Examen final escrito: 70%
+- Casos prácticos: 30%
+8. USO DE INTELIGENCIA ARTIFICIAL
+Se permite el uso de herramientas de IA.
+`;
+
+const TEXTO_ANAT_2 = `
+1. JUSTIFICACIÓN
+Anatomía y Fisiología Humana II.
+6. SISTEMA DE EVALUACIÓN
+- Examen final escrito: 75%
+- Prácticas de laboratorio: 25%
+8. USO DE INTELIGENCIA ARTIFICIAL
+Se permite el uso de herramientas de IA.
+`;
+
+const TEXTO_PSICO_ERRONEA = `
+1. JUSTIFICACIÓN
+Psicología.
+6. SISTEMA DE EVALUACIÓN
+- Examen escrito: 60%
+- Trabajo grupal: 25%
+`;
+
+const TEXTO_AFECC_1 = `
+1. JUSTIFICACIÓN
+Afecciones Médicas y Quirúrgicas I.
+6. SISTEMA DE EVALUACIÓN
+- Examen escrito: 60%
+- Casos clínicos: 40%
+8. USO DE INTELIGENCIA ARTIFICIAL
+Se permite el uso de herramientas de IA.
+`;
 
 describe('Validación de porcentajes de evaluación', () => {
   it('detecta suma correcta de 100% con múltiples ítems', () => {
@@ -18,13 +55,12 @@ describe('Validación de porcentajes de evaluación', () => {
     expect(suma).toBe(100);
   });
 
-  it('detecta suma incorrecta y la reporta como error formal (Psicología demo: 60%+25%=85%)', () => {
-    const demoErronea = GUIAS_DEMOSTRACION_FICTICIAS[2];
-    const resultado = ejecutarValidacionFormal(demoErronea.asignatura_id, demoErronea.texto_completo);
-    
+  it('detecta suma incorrecta y la reporta como error formal (60%+25%=85%)', () => {
+    const resultado = ejecutarValidacionFormal('psico_gral', TEXTO_PSICO_ERRONEA);
+
     expect(resultado.evaluacion_analisis.suma_correcta_100).toBe(false);
     expect(resultado.evaluacion_analisis.suma_total).toBe(85);
-    
+
     const errorEval = resultado.observaciones_generales.find(
       (o) => o.id === 'eval_suma_invalida'
     );
@@ -33,29 +69,42 @@ describe('Validación de porcentajes de evaluación', () => {
   });
 
   it('no suma ni promedia porcentajes entre asignaturas distintas', () => {
-    const demo1 = GUIAS_DEMOSTRACION_FICTICIAS[0]; // Anat I: 70% examen + 30% casos
-    const demo2 = GUIAS_DEMOSTRACION_FICTICIAS[1]; // Anat II: 75% examen + 25% casos
-
-    const vf1 = ejecutarValidacionFormal(demo1.asignatura_id, demo1.texto_completo);
-    const vf2 = ejecutarValidacionFormal(demo2.asignatura_id, demo2.texto_completo);
+    const vf1 = ejecutarValidacionFormal('anat_hum_1', TEXTO_ANAT_1);
+    const vf2 = ejecutarValidacionFormal('anat_hum_2', TEXTO_ANAT_2);
 
     const guias = [
-      { id: demo1.id, asignatura_id: demo1.asignatura_id, asignatura_nombre: 'Anatomía I',
-        curso: 1 as const, semestre: 1 as const, updated_at: new Date().toISOString(),
-        validacion_formal: vf1, contenidos_texto: demo1.texto_completo, competencias_texto: demo1.texto_completo },
-      { id: demo2.id, asignatura_id: demo2.asignatura_id, asignatura_nombre: 'Anatomía II',
-        curso: 1 as const, semestre: 1 as const, updated_at: new Date().toISOString(),
-        validacion_formal: vf2, contenidos_texto: demo2.texto_completo, competencias_texto: demo2.texto_completo },
+      {
+        id: 'anat_hum_1_2025_2026',
+        asignatura_id: 'anat_hum_1',
+        asignatura_nombre: 'Anatomía I',
+        curso: 1 as const,
+        semestre: 1 as const,
+        updated_at: new Date().toISOString(),
+        validacion_formal: vf1,
+        contenidos_texto: TEXTO_ANAT_1,
+        competencias_texto: TEXTO_ANAT_1,
+      },
+      {
+        id: 'anat_hum_2_2025_2026',
+        asignatura_id: 'anat_hum_2',
+        asignatura_nombre: 'Anatomía II',
+        curso: 1 as const,
+        semestre: 2 as const,
+        updated_at: new Date().toISOString(),
+        validacion_formal: vf2,
+        contenidos_texto: TEXTO_ANAT_2,
+        competencias_texto: TEXTO_ANAT_2,
+      },
     ];
 
     const informe = generarInformeCoordinacionMateria('materia_1', guias);
-    
+
     // Cada asignatura mantiene sus propios porcentajes sin mezclar
     const evalAnat1 = informe.evaluacion_individual_asignaturas.find(
-      (a) => a.asignatura_id === demo1.asignatura_id
+      (a) => a.asignatura_id === 'anat_hum_1'
     );
     const evalAnat2 = informe.evaluacion_individual_asignaturas.find(
-      (a) => a.asignatura_id === demo2.asignatura_id
+      (a) => a.asignatura_id === 'anat_hum_2'
     );
 
     expect(evalAnat1?.suma_100).toBe(true);
@@ -109,7 +158,7 @@ describe('Determinación automática de materia (sin selector manual)', () => {
   it('el catálogo en alcance solo incluye asignaturas de cursos 1, 2 y 3', () => {
     const cursosCuatro = ASIGNATURAS_ALCANCE.filter((a) => (a.curso as number) === 4);
     expect(cursosCuatro.length).toBe(0); // 4º curso fuera del alcance
-    
+
     const cursosEnAlcance = new Set(ASIGNATURAS_ALCANCE.map((a) => a.curso));
     expect(cursosEnAlcance.has(1)).toBe(true);
     expect(cursosEnAlcance.has(2)).toBe(true);
@@ -118,21 +167,34 @@ describe('Determinación automática de materia (sin selector manual)', () => {
   });
 
   it('las guías de materias distintas no se incluyen en el informe de coordinación de otra materia', () => {
-    const demoAnat = GUIAS_DEMOSTRACION_FICTICIAS[0]; // materia_1
-    const demoAfecc = GUIAS_DEMOSTRACION_FICTICIAS[3]; // materia_9
-
-    const vfAnat = ejecutarValidacionFormal(demoAnat.asignatura_id, demoAnat.texto_completo);
-    const vfAfecc = ejecutarValidacionFormal(demoAfecc.asignatura_id, demoAfecc.texto_completo);
+    const vfAnat = ejecutarValidacionFormal('anat_hum_1', TEXTO_ANAT_1);
+    const vfAfecc = ejecutarValidacionFormal('afecc_med_quir_1', TEXTO_AFECC_1);
 
     const informeMateria1 = generarInformeCoordinacionMateria('materia_1', [
-      { id: demoAnat.id, asignatura_id: demoAnat.asignatura_id, asignatura_nombre: 'Anatomía I',
-        curso: 1 as const, semestre: 1 as const, updated_at: new Date().toISOString(),
-        validacion_formal: vfAnat, contenidos_texto: demoAnat.texto_completo, competencias_texto: demoAnat.texto_completo },
+      {
+        id: 'anat_hum_1_2025_2026',
+        asignatura_id: 'anat_hum_1',
+        asignatura_nombre: 'Anatomía I',
+        curso: 1 as const,
+        semestre: 1 as const,
+        updated_at: new Date().toISOString(),
+        validacion_formal: vfAnat,
+        contenidos_texto: TEXTO_ANAT_1,
+        competencias_texto: TEXTO_ANAT_1,
+      },
     ]);
     const informeMateria9 = generarInformeCoordinacionMateria('materia_9', [
-      { id: demoAfecc.id, asignatura_id: demoAfecc.asignatura_id, asignatura_nombre: 'Afecciones I',
-        curso: 2 as const, semestre: 3 as const, updated_at: new Date().toISOString(),
-        validacion_formal: vfAfecc, contenidos_texto: demoAfecc.texto_completo, competencias_texto: demoAfecc.texto_completo },
+      {
+        id: 'afecc_med_quir_1_2025_2026',
+        asignatura_id: 'afecc_med_quir_1',
+        asignatura_nombre: 'Afecciones I',
+        curso: 2 as const,
+        semestre: 1 as const,
+        updated_at: new Date().toISOString(),
+        validacion_formal: vfAfecc,
+        contenidos_texto: TEXTO_AFECC_1,
+        competencias_texto: TEXTO_AFECC_1,
+      },
     ]);
 
     // Ninguna asignatura de materia_9 aparece en el informe de materia_1 y viceversa

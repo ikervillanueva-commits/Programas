@@ -1,6 +1,5 @@
 // Capa de Persistencia para ProgramIA (Cloudflare D1 con fallback en memoria para desarrollo/tests)
 import { ASIGNATURAS_ALCANCE } from '../db/academic_reference';
-import { GUIAS_DEMOSTRACION_FICTICIAS } from '../db/mock_demo_data';
 import { ejecutarValidacionFormal, ResultadoValidacionFormal } from '../engine/formal_validator';
 import { RespuestaAnalisisIA } from '../engine/ai_service';
 
@@ -23,35 +22,6 @@ export interface GuiaPersistida {
 }
 
 const memoriaGuias = new Map<string, GuiaPersistida>();
-let demosInicializados = false;
-
-export function inicializarDemosEnMemoria(): void {
-  if (demosInicializados && memoriaGuias.size > 0) return;
-  for (const d of GUIAS_DEMOSTRACION_FICTICIAS) {
-    const asig = ASIGNATURAS_ALCANCE.find((a) => a.id === d.asignatura_id);
-    if (!asig) continue;
-    const clave = `${d.asignatura_id}_${d.curso_academico}`;
-    const vf = ejecutarValidacionFormal(d.asignatura_id, d.texto_completo);
-    memoriaGuias.set(clave, {
-      id: clave,
-      asignatura_id: d.asignatura_id,
-      materia_id: asig.materia_id,
-      asignatura_nombre: asig.nombre,
-      curso: asig.curso,
-      semestre: asig.semestre,
-      curso_academico: d.curso_academico,
-      docente_responsable: d.docente_nombre,
-      docente_usuario_id: 'usr_demo',
-      texto_original: d.texto_completo,
-      validacion_formal: vf,
-      analisis_ia: null,
-      version: 1,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    });
-  }
-  demosInicializados = true;
-}
 
 function mapearFilaD1(row: any): GuiaPersistida | null {
   const asig = ASIGNATURAS_ALCANCE.find((a) => a.id === row.asignatura_id);
@@ -83,7 +53,7 @@ function mapearFilaD1(row: any): GuiaPersistida | null {
     curso: asig.curso,
     semestre: asig.semestre,
     curso_academico: row.curso_academico,
-    docente_responsable: asig.docente_responsable_defecto || 'Docente Asignado',
+    docente_responsable: 'Docente responsable',
     docente_usuario_id: row.docente_usuario_id || null,
     texto_original: row.texto_original,
     validacion_formal: validacionFormal,
@@ -123,7 +93,6 @@ export async function obtenerGuia(
     }
   }
 
-  inicializarDemosEnMemoria();
   return memoriaGuias.get(clave) || null;
 }
 
@@ -146,7 +115,6 @@ export async function listarGuias(db: D1Database | undefined): Promise<GuiaPersi
     }
   }
 
-  inicializarDemosEnMemoria();
   return Array.from(memoriaGuias.values());
 }
 
@@ -213,18 +181,4 @@ export async function guardarGuia(
   }
 
   memoriaGuias.set(guia.id, guia);
-}
-
-export async function recargarDemos(db: D1Database | undefined): Promise<number> {
-  memoriaGuias.clear();
-  demosInicializados = false;
-  inicializarDemosEnMemoria();
-
-  if (db) {
-    for (const g of memoriaGuias.values()) {
-      await guardarGuia(db, g);
-    }
-  }
-
-  return memoriaGuias.size;
 }

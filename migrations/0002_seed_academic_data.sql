@@ -113,39 +113,39 @@ INSERT OR REPLACE INTO materias (
 -- Inserción de Asignaturas (Cursos 1, 2 y 3)
 INSERT OR REPLACE INTO asignaturas (id, materia_id, nombre, curso, semestre, creditos, caracter, docente_responsable) VALUES
 -- Curso 1
-('anat_hum_1', 'materia_1', 'Anatomía y Fisiología Humana I', 1, 1, 6, 'FB', 'Dr. Mikel Aranguren'),
-('anat_hum_2', 'materia_1', 'Anatomía y Fisiología Humana II', 1, 1, 6, 'FB', 'Dra. Itziar Zubizarreta'),
-('fund_fisio', 'materia_6', 'Fundamentos de Fisioterapia', 1, 1, 6, 'FB', 'Dr. Jon Ander Larrañaga'),
-('psico_gral', 'materia_5', 'Psicología', 1, 1, 6, 'FB', 'Dra. Ane Bilbao'),
-('bioest_inf', 'materia_3', 'Bioestadística e Informática', 1, 1, 6, 'FB', 'Prof. Aitor Etxebarria'),
-('bio_bioq_farm', 'materia_2', 'Fundamentos de Biología, Bioquímica y Farmacología', 1, 2, 6, 'FB', 'Dra. Elena Gómez'),
-('com_hab_sim', 'materia_5', 'Comunicación, habilidades interpersonales y simulación', 1, 2, 6, 'FB', 'Prof. Leire Mendizabal'),
-('atenc_biopsico', 'materia_5', 'Atención Biopsicosocial en Fisioterapia', 1, 2, 6, 'FB', 'Dr. Gorka Agirre'),
-('intro_metod_inv', 'materia_3', 'Introducción a la Metodología de la Investigación', 1, 2, 6, 'FB', 'Dra. Maite Olabarria'),
-('valor_clin_sim', 'materia_7', 'Valoración Clínica y Simulación', 1, 2, 6, 'OB', 'Dr. Ibon Goikoetxea'),
+('anat_hum_1', 'materia_1', 'Anatomía y Fisiología Humana I', 1, 1, 6, 'FB', 'Docente Responsable Asignado'),
+('anat_hum_2', 'materia_1', 'Anatomía y Fisiología Humana II', 1, 1, 6, 'FB', 'Docente Responsable Asignado'),
+('fund_fisio', 'materia_6', 'Fundamentos de Fisioterapia', 1, 1, 6, 'FB', 'Docente Responsable Asignado'),
+('psico_gral', 'materia_5', 'Psicología', 1, 1, 6, 'FB', 'Docente Responsable Asignado'),
+('bioest_inf', 'materia_3', 'Bioestadística e Informática', 1, 1, 6, 'FB', 'Docente Responsable Asignado'),
+('bio_bioq_farm', 'materia_2', 'Fundamentos de Biología, Bioquímica y Farmacología', 1, 2, 6, 'FB', 'Docente Responsable Asignado'),
+('com_hab_sim', 'materia_5', 'Comunicación, habilidades interpersonales y simulación', 1, 2, 6, 'FB', 'Docente Responsable Asignado'),
+('atenc_biopsico', 'materia_5', 'Atención Biopsicosocial en Fisioterapia', 1, 2, 6, 'FB', 'Docente Responsable Asignado'),
+('intro_metod_inv', 'materia_3', 'Introducción a la Metodología de la Investigación', 1, 2, 6, 'FB', 'Docente Responsable Asignado'),
+('valor_clin_sim', 'materia_7', 'Valoración Clínica y Simulación', 1, 2, 6, 'OB', 'Docente Responsable Asignado'),
 
 -- Curso 2
-('anat_hum_3', 'materia_1', 'Anatomía y Fisiología Humana III', 2, 3, 6, 'FB', 'Dr. Mikel Aranguren'),
-('fis_biomec', 'materia_4', 'Física y Biomecánica Aplicada a la Fisioterapia', 2, 3, 6, 'FB', 'Prof. Xabier Uriarte'),
-('afecc_med_quir_1', 'materia_9', 'Afecciones Médicas y Quirúrgicas y sus tratamientos I', 2, 3, 6, 'OB', 'Dr. Carlos Madariaga'),
-('fisio_esp_clin_1', 'materia_12', 'Fisioterapia en Especialidades Clínicas I', 2, 3, 6, 'OB', 'Dra. Nerea Egiguren'),
-('proc_gen_interv_1', 'materia_10', 'Procedimientos generales de Intervención en Fisioterapia I', 2, 3, 6, 'OB', 'Prof. Oier Berasategi'),
-('cinesiterapia', 'materia_8', 'Cinesiterapia. Principios de la actividad física y el ejercicio terapéutico', 2, 4, 6, 'OB', 'Dr. Unai Zulaika'),
-('form_hum_val', 'materia_14', 'Formación Humana y en Valores', 2, 4, 6, 'OB', 'Prof. Edurne Salaberria'),
-('met_esp_interv_1', 'materia_11', 'Métodos específicos en Fisioterapia I y Simulación', 2, 4, 6, 'OB', 'Dr. Ander Urrutia'),
-('proc_gen_interv_2', 'materia_10', 'Procedimientos generales de Intervención en Fisioterapia II', 2, 4, 6, 'OB', 'Prof. Oier Berasategi'),
+('anat_hum_3', 'materia_1', 'Anatomía y Fisiología Humana III', 2, 3, 6, 'FB', 'Docente Responsable Asignado'),
+('fis_biomec', 'materia_4', 'Física y Biomecánica Aplicada a la Fisioterapia', 2, 3, 6, 'FB', 'Docente Responsable Asignado'),
+('afecc_med_quir_1', 'materia_9', 'Afecciones Médicas y Quirúrgicas y sus tratamientos I', 2, 3, 6, 'OB', 'Docente Responsable Asignado'),
+('fisio_esp_clin_1', 'materia_12', 'Fisioterapia en Especialidades Clínicas I', 2, 3, 6, 'OB', 'Docente Responsable Asignado'),
+('proc_gen_interv_1', 'materia_10', 'Procedimientos generales de Intervención en Fisioterapia I', 2, 3, 6, 'OB', 'Docente Responsable Asignado'),
+('cinesiterapia', 'materia_8', 'Cinesiterapia. Principios de la actividad física y el ejercicio terapéutico', 2, 4, 6, 'OB', 'Docente Responsable Asignado'),
+('form_hum_val', 'materia_14', 'Formación Humana y en Valores', 2, 4, 6, 'OB', 'Docente Responsable Asignado'),
+('met_esp_interv_1', 'materia_11', 'Métodos específicos en Fisioterapia I y Simulación', 2, 4, 6, 'OB', 'Docente Responsable Asignado'),
+('proc_gen_interv_2', 'materia_10', 'Procedimientos generales de Intervención en Fisioterapia II', 2, 4, 6, 'OB', 'Docente Responsable Asignado'),
 ('practicum_1', 'materia_15', 'Practicum I', 2, 4, 6, 'PE', 'Coordinador/a Prácticas I'),
 
 -- Curso 3
-('afecc_med_quir_2', 'materia_9', 'Afecciones Médicas y Quirúrgicas y sus tratamientos II', 3, 5, 6, 'OB', 'Dr. Carlos Madariaga'),
-('fisio_esp_clin_2', 'materia_12', 'Fisioterapia en Especialidades Clínicas II', 3, 5, 6, 'OB', 'Dra. Nerea Egiguren'),
-('met_esp_interv_2', 'materia_11', 'Métodos específicos en Fisioterapia II y Simulación', 3, 5, 6, 'OB', 'Dr. Ander Urrutia'),
+('afecc_med_quir_2', 'materia_9', 'Afecciones Médicas y Quirúrgicas y sus tratamientos II', 3, 5, 6, 'OB', 'Docente Responsable Asignado'),
+('fisio_esp_clin_2', 'materia_12', 'Fisioterapia en Especialidades Clínicas II', 3, 5, 6, 'OB', 'Docente Responsable Asignado'),
+('met_esp_interv_2', 'materia_11', 'Métodos específicos en Fisioterapia II y Simulación', 3, 5, 6, 'OB', 'Docente Responsable Asignado'),
 ('practicum_2', 'materia_15', 'Practicum II', 3, 6, 12, 'PE', 'Coordinador/a Prácticas II'),
-('fisio_transf_soc', 'materia_14', 'Fisioterapia para la transformación social', 3, 6, 6, 'OB', 'Prof. Edurne Salaberria'),
-('optativa_1', 'materia_17', 'Optativa 1 (Fisioterapia en el Deporte / Uroginecología)', 3, 6, 6, 'OP', 'Prof. Asignatura Optativa 1'),
-('optativa_2', 'materia_17', 'Optativa 2 (Diagnóstico por Imagen en Fisioterapia)', 3, 6, 6, 'OP', 'Prof. Asignatura Optativa 2'),
-('optativa_3', 'materia_17', 'Optativa 3 (Fisioterapia Pediátrica y Geriátrica)', 3, 6, 6, 'OP', 'Prof. Asignatura Optativa 3'),
-('optativa_4', 'materia_17', 'Optativa 4 (Paciente Complejo en Cuidados Críticos)', 3, 6, 6, 'OP', 'Prof. Asignatura Optativa 4');
+('fisio_transf_soc', 'materia_14', 'Fisioterapia para la transformación social', 3, 6, 6, 'OB', 'Docente Responsable Asignado'),
+('optativa_1', 'materia_17', 'Optativa 1 (Fisioterapia en el Deporte / Uroginecología)', 3, 6, 6, 'OP', 'Docente Responsable Asignado'),
+('optativa_2', 'materia_17', 'Optativa 2 (Diagnóstico por Imagen en Fisioterapia)', 3, 6, 6, 'OP', 'Docente Responsable Asignado'),
+('optativa_3', 'materia_17', 'Optativa 3 (Fisioterapia Pediátrica y Geriátrica)', 3, 6, 6, 'OP', 'Docente Responsable Asignado'),
+('optativa_4', 'materia_17', 'Optativa 4 (Paciente Complejo en Cuidados Críticos)', 3, 6, 6, 'OP', 'Docente Responsable Asignado');
 
 -- Inserción de RATs del Título
 INSERT OR REPLACE INTO competencias_referencia (id, tipo, codigo, nombre_corto, descripcion_oficial, materia_id) VALUES

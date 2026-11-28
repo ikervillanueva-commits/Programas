@@ -1,24 +1,64 @@
 import { describe, it, expect } from 'vitest';
 import { generarInformeCoordinacionMateria, GuiaAlmacenadaCoord } from '../src/engine/coordination_engine';
 import { ejecutarValidacionFormal } from '../src/engine/formal_validator';
-import { GUIAS_DEMOSTRACION_FICTICIAS } from '../src/db/mock_demo_data';
+
+const TEXTO_ANAT_1 = `
+1. JUSTIFICACIÓN
+Anatomía y Fisiología Humana I introduce la estructura y función del cuerpo humano.
+3. COMPETENCIAS DE LA ASIGNATURA
+Conocer la anatomía y fisiología del aparato locomotor y sistema nervioso.
+4. CONTENIDOS
+Osteología, artrología y miología de extremidad superior e inferior.
+6. SISTEMA DE EVALUACIÓN
+- Examen final escrito: 70%
+- Resolución de casos prácticos: 30%
+8. USO DE INTELIGENCIA ARTIFICIAL
+Se permite el uso de herramientas de IA siguiendo la normativa institucional.
+`;
+
+const TEXTO_ANAT_2 = `
+1. JUSTIFICACIÓN
+Anatomía y Fisiología Humana II profundiza en neuroanatomía y esplacnología.
+3. COMPETENCIAS DE LA ASIGNATURA
+Integrar los conocimientos anatómicos y fisiológicos del tronco y sistema nervioso central.
+4. CONTENIDOS
+Anatomía del tórax, abdomen y sistema nervioso central y periférico.
+6. SISTEMA DE EVALUACIÓN
+- Examen final escrito: 75%
+- Prácticas de laboratorio: 25%
+8. USO DE INTELIGENCIA ARTIFICIAL
+Se permite el uso de herramientas de IA siguiendo la normativa institucional.
+`;
+
+const TEXTO_AFECC_1 = `
+1. JUSTIFICACIÓN
+Afecciones Médicas y Quirúrgicas I aborda la patología general y del aparato locomotor.
+3. COMPETENCIAS DE LA ASIGNATURA
+Identificar las principales patologías médicas y quirúrgicas relevantes en fisioterapia.
+4. CONTENIDOS
+Patología osteoarticular, traumatología y reumatología básica.
+6. SISTEMA DE EVALUACIÓN
+- Examen escrito: 60%
+- Evaluación continua y casos clínicos: 40%
+8. USO DE INTELIGENCIA ARTIFICIAL
+Se permite el uso de herramientas de IA siguiendo la normativa institucional.
+`;
 
 describe('Motor de Coordinación Progresiva de Materia', () => {
   it('calcula la cobertura progresiva con 1 sola guía registrada (conclusiones provisionales)', () => {
-    const demo1 = GUIAS_DEMOSTRACION_FICTICIAS[0]; // Anatomía I
-    const vf1 = ejecutarValidacionFormal(demo1.asignatura_id, demo1.texto_completo);
+    const vf1 = ejecutarValidacionFormal('anat_hum_1', TEXTO_ANAT_1);
 
     const guiasMateria: GuiaAlmacenadaCoord[] = [
       {
-        id: demo1.id,
-        asignatura_id: demo1.asignatura_id,
+        id: 'anat_hum_1_2025_2026',
+        asignatura_id: 'anat_hum_1',
         asignatura_nombre: 'Anatomía y Fisiología Humana I',
         curso: 1,
         semestre: 1,
         updated_at: new Date().toISOString(),
         validacion_formal: vf1,
-        contenidos_texto: demo1.texto_completo,
-        competencias_texto: demo1.texto_completo,
+        contenidos_texto: TEXTO_ANAT_1,
+        competencias_texto: TEXTO_ANAT_1,
       },
     ];
 
@@ -39,34 +79,31 @@ describe('Motor de Coordinación Progresiva de Materia', () => {
   });
 
   it('actualiza progresivamente la cobertura al incorporar una segunda guía (Anatomía II)', () => {
-    const demo1 = GUIAS_DEMOSTRACION_FICTICIAS[0]; // Anat I
-    const demo2 = GUIAS_DEMOSTRACION_FICTICIAS[1]; // Anat II
-
-    const vf1 = ejecutarValidacionFormal(demo1.asignatura_id, demo1.texto_completo);
-    const vf2 = ejecutarValidacionFormal(demo2.asignatura_id, demo2.texto_completo);
+    const vf1 = ejecutarValidacionFormal('anat_hum_1', TEXTO_ANAT_1);
+    const vf2 = ejecutarValidacionFormal('anat_hum_2', TEXTO_ANAT_2);
 
     const guiasMateria: GuiaAlmacenadaCoord[] = [
       {
-        id: demo1.id,
-        asignatura_id: demo1.asignatura_id,
+        id: 'anat_hum_1_2025_2026',
+        asignatura_id: 'anat_hum_1',
         asignatura_nombre: 'Anatomía y Fisiología Humana I',
         curso: 1,
         semestre: 1,
         updated_at: new Date().toISOString(),
         validacion_formal: vf1,
-        contenidos_texto: demo1.texto_completo,
-        competencias_texto: demo1.texto_completo,
+        contenidos_texto: TEXTO_ANAT_1,
+        competencias_texto: TEXTO_ANAT_1,
       },
       {
-        id: demo2.id,
-        asignatura_id: demo2.asignatura_id,
+        id: 'anat_hum_2_2025_2026',
+        asignatura_id: 'anat_hum_2',
         asignatura_nombre: 'Anatomía y Fisiología Humana II',
         curso: 1,
-        semestre: 1,
+        semestre: 2,
         updated_at: new Date().toISOString(),
         validacion_formal: vf2,
-        contenidos_texto: demo2.texto_completo,
-        competencias_texto: demo2.texto_completo,
+        contenidos_texto: TEXTO_ANAT_2,
+        competencias_texto: TEXTO_ANAT_2,
       },
     ];
 
@@ -87,39 +124,36 @@ describe('Motor de Coordinación Progresiva de Materia', () => {
   });
 
   it('asegura que las guías de materias distintas no se mezclan', () => {
-    const demoAnat = GUIAS_DEMOSTRACION_FICTICIAS[0]; // Materia 1
-    const vfAnat = ejecutarValidacionFormal(demoAnat.asignatura_id, demoAnat.texto_completo);
-
-    const demoAfecc = GUIAS_DEMOSTRACION_FICTICIAS[3]; // Materia 9
-    const vfAfecc = ejecutarValidacionFormal(demoAfecc.asignatura_id, demoAfecc.texto_completo);
+    const vfAnat = ejecutarValidacionFormal('anat_hum_1', TEXTO_ANAT_1);
+    const vfAfecc = ejecutarValidacionFormal('afecc_med_quir_1', TEXTO_AFECC_1);
 
     // Generar informe para Materia 1 pasando solo guías de Materia 1
     const informeMateria1 = generarInformeCoordinacionMateria('materia_1', [
       {
-        id: demoAnat.id,
-        asignatura_id: demoAnat.asignatura_id,
+        id: 'anat_hum_1_2025_2026',
+        asignatura_id: 'anat_hum_1',
         asignatura_nombre: 'Anatomía y Fisiología Humana I',
         curso: 1,
         semestre: 1,
         updated_at: new Date().toISOString(),
         validacion_formal: vfAnat,
-        contenidos_texto: demoAnat.texto_completo,
-        competencias_texto: demoAnat.texto_completo,
+        contenidos_texto: TEXTO_ANAT_1,
+        competencias_texto: TEXTO_ANAT_1,
       },
     ]);
 
     // Generar informe para Materia 9
     const informeMateria9 = generarInformeCoordinacionMateria('materia_9', [
       {
-        id: demoAfecc.id,
-        asignatura_id: demoAfecc.asignatura_id,
+        id: 'afecc_med_quir_1_2025_2026',
+        asignatura_id: 'afecc_med_quir_1',
         asignatura_nombre: 'Afecciones Médicas y Quirúrgicas y sus tratamientos I',
         curso: 2,
-        semestre: 3,
+        semestre: 1,
         updated_at: new Date().toISOString(),
         validacion_formal: vfAfecc,
-        contenidos_texto: demoAfecc.texto_completo,
-        competencias_texto: demoAfecc.texto_completo,
+        contenidos_texto: TEXTO_AFECC_1,
+        competencias_texto: TEXTO_AFECC_1,
       },
     ]);
 

@@ -76,13 +76,6 @@ export const SubjectSelector: React.FC<SubjectSelectorProps> = ({
             ))}
           </select>
 
-          {/* Información del docente responsable */}
-          {asignaturaActual && (
-            <p className="text-xs text-slate-500 mt-1.5 flex items-center gap-1.5">
-              <span className="font-medium text-slate-700">Docente responsable:</span>
-              <span>{asignaturaActual.docente_responsable_defecto || 'Profesor asignado'}</span>
-            </p>
-          )}
         </div>
 
         {/* Determinación automática de Materia (Sin selector manual) */}
